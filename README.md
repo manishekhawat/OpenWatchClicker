@@ -78,32 +78,42 @@ Next time, just press **Start**; it reconnects to the last laptop automatically.
 
 ## 4. Present
 
-1. Open the app on the watch → turn on **Presentation mode**.
-2. Twist your wrist quickly (like turning a doorknob) and let it come back.
-   - One buzz = Next, two buzzes = Previous.
-   - Feels backwards (e.g. watch on right wrist)? Turn on **Swap directions**.
-3. Taking the watch off pauses gestures automatically.
-4. The on-screen ◀ ▶ buttons on the watch always work as a backup.
+1. Open the app on the watch → tap **Gesture** to pick one (see below).
+2. Turn on **Presentation mode**.
+3. One buzz = Next, two buzzes = Previous. Feels backwards? Turn on **Swap directions**.
+4. Taking the watch off pauses gestures automatically.
+5. The on-screen ◀ ▶ buttons on the watch always work as a backup.
 
 You can turn the watch screen off; a "Presenting" indicator stays on the watch
 face. Turn Presentation mode off afterwards to save battery.
 
-## Tuning the gesture
+## Gestures
 
-The watch screen shows **Peak twist**: how strong your last movement was,
-compared to the trigger level.
-
-- Missed twists → raise **Sensitivity** (Low 7.0 → Medium 5.0 → High 3.5 rad/s).
-- Slides change by accident → lower it.
-
-Finer tuning lives in `wear/.../WristGestureDetector.kt`:
-
-| Constant | Default | Meaning |
+| Gesture | How | Next / Previous |
 |---|---|---|
-| `RISE_MS` | 250 | Twist must go from calm to peak this fast. Lower = only very snappy twists count |
-| `COOLDOWN_MS` | 900 | Ignore movement for this long after a slide change |
-| `DOMINANCE` | 1.5 | How much the forearm rotation must outweigh other motion |
-| `CALM_FRACTION` | 0.35 | What counts as "calm" (fraction of the trigger level) |
+| **Wrist twist** | Quick forearm twist, like turning a doorknob, then back | one direction / the other |
+| **Wrist flick** | Palm down, flick your hand up or down from the wrist | up / down (or swapped) |
+| **Side swipe** | Palm down, swipe your hand left or right | one side / the other |
+| **Tap watch** | Tap the watch with a finger of your other hand | 2 taps / 3 taps |
+| **Pinch (beta)** | Tap thumb and index finger together, arm still | 2 pinches / 3 pinches |
+
+Notes:
+- Twist, flick and swipe must be **fast and start from still** — slow, natural
+  hand movements are ignored on purpose.
+- Taps and pinches only count while the arm is still, so walking won't trigger
+  them. The slide changes about half a second after your last tap (the app waits
+  to see whether a third tap is coming).
+- Pinch detection is experimental: it relies on a tiny vibration through the wrist,
+  so it may need **High** sensitivity and won't work equally well for everyone.
+
+## Tuning
+
+The watch screen shows **Peak** (strongest recent movement) and **trigger** (what's
+needed). If your gesture's peak doesn't reach the trigger, raise **Sensitivity**;
+if slides change by accident, lower it.
+
+Finer tuning lives in `wear/.../Gestures.kt` (`GestureType.createRecognizer`):
+rotation thresholds in rad/s, tap thresholds in m/s², timing windows in ms.
 
 ## Troubleshooting
 
@@ -117,6 +127,7 @@ Finer tuning lives in `wear/.../WristGestureDetector.kt`:
 
 ## Ideas for later
 
-- Long-hold twist = black screen (send `B` key) or laser pointer
+- Bezel rotation (Watch4 Classic / touch bezel)
+- Long-hold gesture = black screen (send `B` key) or laser pointer
 - Vibrate the watch at a time limit (e.g. 2 minutes left)
 - Show current slide number / speaker notes on the watch

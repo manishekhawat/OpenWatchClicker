@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -57,6 +58,10 @@ private fun ClickerScreen() {
   val last by WatchState.lastGesture.collectAsState()
   val peak by WatchState.lastPeak.collectAsState()
   val sensitivity by WatchState.sensitivity.collectAsState()
+  val gesture by WatchState.gestureType.collectAsState()
+  val trigger = remember(gesture, sensitivity) {
+    gesture.createRecognizer {}.also { it.sensitivity = sensitivity }.triggerLevel
+  }
   val swap by WatchState.swap.collectAsState()
 
   val notifPermission =
@@ -102,17 +107,26 @@ private fun ClickerScreen() {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
           Button(
               modifier = Modifier.size(56.dp),
-              onClick = { PhoneLink.send(context, WristGestureDetector.Direction.PREV) },
+              onClick = { PhoneLink.send(context, Direction.PREV) },
           ) {
             Text("◀", fontSize = 20.sp)
           }
           Button(
               modifier = Modifier.size(56.dp),
-              onClick = { PhoneLink.send(context, WristGestureDetector.Direction.NEXT) },
+              onClick = { PhoneLink.send(context, Direction.NEXT) },
           ) {
             Text("▶", fontSize = 20.sp)
           }
         }
+      }
+      item {
+        Chip(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { WatchState.setGestureType(context, gesture.next()) },
+            label = { Text("Gesture: ${gesture.label}") },
+            secondaryLabel = { Text(gesture.hint, maxLines = 2) },
+            colors = ChipDefaults.primaryChipColors(),
+        )
       }
       item {
         Chip(
@@ -133,8 +147,7 @@ private fun ClickerScreen() {
       }
       item {
         Text(
-            "Last: ${last ?: "—"}\nPeak twist: %.1f (trigger %.1f)"
-                .format(peak, sensitivity.threshold),
+            "Last: ${last ?: "—"}\nPeak: %.1f (trigger %.1f)".format(peak, trigger),
             textAlign = TextAlign.Center,
             fontSize = 11.sp,
             color = Color.LightGray,

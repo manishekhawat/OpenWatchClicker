@@ -30,17 +30,17 @@ object PhoneLink {
         }
   }
 
-  fun send(context: Context, direction: WristGestureDetector.Direction) {
+  fun send(context: Context, direction: Direction) {
     vibrate(context, direction)
-    WatchState.lastGesture.value = if (direction == WristGestureDetector.Direction.NEXT) "Next ▶" else "◀ Prev"
-    val path = if (direction == WristGestureDetector.Direction.NEXT) PATH_NEXT else PATH_PREV
+    WatchState.lastGesture.value = if (direction == Direction.NEXT) "Next ▶" else "◀ Prev"
+    val path = if (direction == Direction.NEXT) PATH_NEXT else PATH_PREV
     val client = Wearable.getMessageClient(context.applicationContext)
     val doSend = { nodeIds.forEach { id -> client.sendMessage(id, path, ByteArray(0)) } }
     if (nodeIds.isEmpty()) refresh(context) { doSend() } else doSend()
   }
 
   /** NEXT = one short buzz, PREV = two short buzzes. You can feel which way you went. */
-  private fun vibrate(context: Context, direction: WristGestureDetector.Direction) {
+  private fun vibrate(context: Context, direction: Direction) {
     val vibrator: Vibrator =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
           context.getSystemService(VibratorManager::class.java)!!.defaultVibrator
@@ -48,7 +48,7 @@ object PhoneLink {
           @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)!!
         }
     val effect =
-        if (direction == WristGestureDetector.Direction.NEXT) {
+        if (direction == Direction.NEXT) {
           VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE)
         } else {
           VibrationEffect.createWaveform(longArrayOf(0, 40, 70, 40), -1)
